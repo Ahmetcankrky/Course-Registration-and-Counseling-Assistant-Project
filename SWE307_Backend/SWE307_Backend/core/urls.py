@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 from core.views import (
     CSRFView,
     RegisterView,
@@ -9,6 +9,7 @@ from core.views import (
 )
 
 urlpatterns = [
+    path("", include("core.workflow_urls")),
     path("auth/csrf/", CSRFView.as_view()),
     path("auth/register/", RegisterView.as_view()),
     path("auth/login/", LoginView.as_view()),
