@@ -1,0 +1,292 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{% block title %}Student Portal — Smart Course Registration &amp; Advising Assistant{% endblock %}
+
+{% block body %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">CR</div>
+      <div>
+        <div class="brand-title">Smart Course Registration &amp; Advising Assistant</div>
+        <div class="brand-subtitle">Student Workspace &middot; Assigned Advisor: <span id="student-advisor-name">{{ user_info.advisor_name|default:"—" }}</span></div>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <label class="sr-only" for="term-selector" style="position:absolute;left:-9999px;">Active Term</label>
+      <select id="term-selector" class="term-select tabular" aria-label="Active Academic Term">
+        <option value="2026-FALL">2026-FALL</option>
+      </select>
+      <span id="reg-window-pill" class="header-pill tabular">Loading window...</span>
+      <span class="header-pill tabular">
+        {{ user_info.full_name }} &middot; {{ user_info.student_number }}
+      </span>
+      <button id="logout-btn" type="button" class="btn btn-ghost-light btn-sm">Log Out</button>
+    </div>
+  </div>
+</header>
+
+<nav class="subnav" aria-label="Student Sections">
+  <div class="subnav-inner">
+    <div class="nav-tabs" role="tablist">
+      <button id="nav-catalog" class="nav-tab active" role="tab" aria-selected="true" data-view="view-catalog" type="button">
+        1. Course Catalog
+      </button>
+      <button id="nav-cart" class="nav-tab" role="tab" aria-selected="false" data-view="view-cart" type="button">
+        2. Registration Cart &amp; Timetable
+        <span id="cart-tab-badge" class="nav-count tabular">0</span>
+      </button>
+      <button id="nav-progress" class="nav-tab" role="tab" aria-selected="false" data-view="view-progress" type="button">
+        3. Graduation Progress
+      </button>
+    </div>
+    <div id="pending-status-header" class="tabular" style="padding: 8px 0;"></div>
+  </div>
+</nav>
+
+<main class="container">
+  <div id="student-global-alerts" class="alert-stack" aria-live="polite"></div>
+
+  <!-- SCREEN 2: COURSE CATALOG (Feature F2) -->
+  <section id="view-catalog" class="view-panel active" aria-label="Course Catalog">
+    <div class="card">
+      <div class="card-header">
+        <h1 class="card-title">Student Portal &gt; Course Catalog (<span id="catalog-term-label" class="tabular">2026-FALL</span>)</h1>
+        <span id="catalog-window-summary" class="tabular" style="font-size:12px;opacity:0.92;"></span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-field search-field">
+          <label for="filter-search">Search Code or Title</label>
+          <input id="filter-search" type="search" class="form-control" placeholder="e.g., SWE3, Data Structures..." />
+        </div>
+        <div class="filter-field">
+          <label for="filter-day">Weekday</label>
+          <select id="filter-day" class="form-control">
+            <option value="">All Days</option>
+            <option value="1">Mon</option>
+            <option value="2">Tue</option>
+            <option value="3">Wed</option>
+            <option value="4">Thu</option>
+            <option value="5">Fri</option>
+            <option value="6">Sat</option>
+            <option value="7">Sun</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="filter-akts">Credits (AKTS)</label>
+          <select id="filter-akts" class="form-control">
+            <option value="">Any AKTS</option>
+          </select>
+        </div>
+        <label class="filter-check" for="filter-available">
+          <input id="filter-available" type="checkbox" />
+          <span>Only Available Seats</span>
+        </label>
+        <button id="filter-reset-btn" type="button" class="btn btn-outline btn-sm">Reset</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Code &amp; Sec</th>
+              <th>Course Title</th>
+              <th>AKTS</th>
+              <th>Weekly Schedule (24h)</th>
+              <th>Prerequisites (FR-09)</th>
+              <th>Seats</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="catalog-tbody">
+            <tr><td colspan="7" class="empty-state">Loading active term courses...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENS 3 & 4: REGISTRATION CART, LIVE VALIDATION & WEEKLY TIMETABLE GRID (Features F3, F4, F5) -->
+  <section id="view-cart" class="view-panel" aria-label="Registration Cart and Weekly Timetable">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Term Enrollment Cart (Status: DRAFT) &amp; Weekly Schedule Grid</h2>
+        <span id="cart-pending-badge" class="badge badge-success">Pending Request: None (BR-13 OK)</span>
+      </div>
+      <div class="card-body">
+        <div class="layout-split">
+          <!-- Left: Draft Cart, Live Alerts & Enrolled Courses -->
+          <div class="col-left">
+            <h3 style="margin:0 0 10px 0;font-size:14px;">Selected Draft Cart Sections</h3>
+            <ul id="draft-cart-list" class="cart-list"></ul>
+
+            <div id="cart-validation-alerts" class="alert-stack" aria-live="polite"></div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+              <button id="submit-registration-btn" type="button" class="btn btn-primary" disabled>
+                Submit Registration Request
+              </button>
+              <button id="clear-cart-btn" type="button" class="btn btn-outline btn-sm" disabled>
+                Clear Draft Cart
+              </button>
+            </div>
+
+            <hr class="section-divider" />
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <h3 style="margin:0;font-size:14px;">Currently Enrolled Sections (<span id="enrolled-term-label" class="tabular">2026-FALL</span>)</h3>
+              <span id="adddrop-window-pill" class="badge badge-neutral tabular"></span>
+            </div>
+            <ul id="enrolled-list" class="cart-list"></ul>
+          </div>
+
+          <!-- Right: Weekly Timetable Grid -->
+          <div class="col-right">
+            <h3 style="margin:0 0 8px 0;font-size:14px;">Weekly Timetable Grid (24-Hour Format &middot; Live Clash Highlighting)</h3>
+            <div class="timetable-legend">
+              <span class="legend-item"><span class="legend-swatch swatch-enrolled"></span> Enrolled</span>
+              <span class="legend-item"><span class="legend-swatch swatch-draft"></span> Draft Cart</span>
+              <span class="legend-item"><span class="legend-swatch swatch-conflict"></span> Conflict (BR-09 / BR-10)</span>
+            </div>
+            <div class="timetable-wrapper">
+              <div id="weekly-timetable-grid" class="timetable-grid" role="region" aria-label="Weekly Schedule Grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Request History & Advisor Feedback (FR-13) -->
+    <div class="card">
+      <div class="card-header subtle">
+        <h2 class="card-title">Registration &amp; Drop Request History (FR-13)</h2>
+        <button id="refresh-history-btn" type="button" class="btn btn-outline btn-sm">Refresh Status</button>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Request #</th>
+              <th>Term</th>
+              <th>Type</th>
+              <th>Sections</th>
+              <th>Submitted</th>
+              <th>Status</th>
+              <th>Advisor Feedback Note</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="request-history-tbody">
+            <tr><td colspan="8" class="empty-state">Loading request history...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: GRADUATION PROGRESS & DEGREE AUDIT (Feature F6 — Student Only) -->
+  <section id="view-progress" class="view-panel" aria-label="Graduation Progress Audit">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Student Portal &gt; Graduation Progress Audit (Software Engineering &mdash; 240 AKTS)</h2>
+        <span class="header-pill">Visibility: Private to Student (NFR-03 / D10)</span>
+      </div>
+      <div class="card-body">
+        <div id="progress-alerts" class="alert-stack"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Cumulative GPA (CGPA)</div>
+            <div id="kpi-cgpa" class="kpi-value tabular">&ndash;</div>
+            <div class="kpi-sub">AKTS-weighted latest attempts (BR-19)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Completed AKTS</div>
+            <div id="kpi-akts" class="kpi-value tabular">0 / 240 AKTS</div>
+            <div id="kpi-remaining" class="kpi-sub tabular">Remaining: 240 AKTS (BR-20)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Degree Completion</div>
+            <div id="kpi-percent" class="kpi-value tabular">0.0%</div>
+            <div class="kpi-sub">Capped per category &le; 100% (BR-18)</div>
+          </div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-meta">
+            <span>Mandatory Core Courses (CORE)</span>
+            <span id="core-bar-label" class="tabular">0 / 180 AKTS (0.0%)</span>
+          </div>
+          <div class="progress-track">
+            <div id="core-progress-fill" class="progress-fill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-meta">
+            <span>Departmental &amp; Free Electives (ELECTIVE)</span>
+            <span id="elective-bar-label" class="tabular">0 / 60 AKTS (0.0%)</span>
+          </div>
+          <div class="progress-track">
+            <div id="elective-progress-fill" class="progress-fill elective" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div class="table-responsive" style="margin-top:16px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Curriculum Category</th>
+                <th>Completed AKTS</th>
+                <th>Required AKTS</th>
+                <th>Remaining AKTS (BR-20)</th>
+                <th>Category Progress</th>
+              </tr>
+            </thead>
+            <tbody id="progress-table-tbody">
+              <tr><td colspan="5" class="empty-state">Loading degree audit...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="latest-request-banner" class="alert alert-info" style="margin-top:16px;display:none;"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Course Detail Modal (EQ-2 / UC-03 Step 4) -->
+<div id="course-detail-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="course-detail-title">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="course-detail-title" class="card-title">Course Details</h2>
+      <button type="button" class="btn btn-ghost-light btn-sm close-modal-btn" data-target="course-detail-modal">Close</button>
+    </div>
+    <div id="course-detail-body" class="modal-body">Loading...</div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline close-modal-btn" data-target="course-detail-modal">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Drop Confirmation Modal (FR-12 / UC-07) -->
+<div id="drop-confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="drop-modal-title">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="drop-modal-title" class="card-title">Confirm Course Drop Request (BR-14)</h2>
+      <button type="button" class="btn btn-ghost-light btn-sm close-modal-btn" data-target="drop-confirm-modal">Close</button>
+    </div>
+    <div id="drop-confirm-body" class="modal-body"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline close-modal-btn" data-target="drop-confirm-modal">Cancel</button>
+      <button id="confirm-drop-submit-btn" type="button" class="btn btn-danger">Submit Drop Request</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'frontend/js/student.js' %}"></script>
+{% endblock %}

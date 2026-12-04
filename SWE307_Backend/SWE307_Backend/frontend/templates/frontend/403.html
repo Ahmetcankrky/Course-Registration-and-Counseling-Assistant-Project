@@ -1,0 +1,27 @@
+{% extends "frontend/base.html" %}
+
+{% block title %}403 Forbidden — Smart Course Registration &amp; Advising Assistant{% endblock %}
+
+{% block body %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">CR</div>
+      <div>
+        <div class="brand-title">Smart Course Registration &amp; Advising Assistant</div>
+        <div class="brand-subtitle">Role-Based Access Control (NFR-03)</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="error-card" role="alert">
+    <span class="badge badge-danger" style="margin-bottom:10px;">HTTP 403 Forbidden &middot; {{ rule_id|default:"NFR-03" }}</span>
+    <h1 style="margin:0 0 8px 0;font-size:20px;">{{ title|default:"Access Denied" }}</h1>
+    <p style="margin:0 0 10px 0;color:var(--color-text);">{{ message }}</p>
+    <p style="margin:0 0 20px 0;color:var(--color-text-muted);font-size:13px;"><strong>Corrective Action:</strong> {{ corrective_action }}</p>
+    <a href="{{ home_url|default:'/' }}" class="btn btn-primary">{{ home_label|default:"Return to Portal" }}</a>
+  </section>
+</main>
+{% endblock %}
