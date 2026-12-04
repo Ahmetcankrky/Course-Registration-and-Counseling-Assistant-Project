@@ -1,0 +1,180 @@
+{% extends "frontend/base.html" %}
+{% load static %}
+
+{% block title %}Sign In &amp; Register — Smart Course Registration &amp; Advising Assistant{% endblock %}
+
+{% block body %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">CR</div>
+      <div>
+        <div class="brand-title">Smart Course Registration &amp; Advising Assistant</div>
+        <div class="brand-subtitle">Software Engineering Programme (240 AKTS) &middot; Role Portal</div>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span id="auth-term-pill" class="header-pill tabular">Term: {{ calendar.default_term|default:"2026-FALL" }}</span>
+    </div>
+  </div>
+</header>
+
+<main class="auth-shell">
+  <section class="auth-card" aria-label="Authentication">
+    <div class="auth-tabs" role="tablist">
+      <button id="tab-btn-login" class="auth-tab active" role="tab" aria-selected="true" aria-controls="panel-login" type="button">
+        Sign In (Student &amp; Advisor)
+      </button>
+      <button id="tab-btn-register" class="auth-tab" role="tab" aria-selected="false" aria-controls="panel-register" type="button">
+        Create Student Account
+      </button>
+    </div>
+
+    <div class="auth-body">
+      <!-- Tab A: Sign In -->
+      <div id="panel-login" class="view-panel active" role="tabpanel" aria-labelledby="tab-btn-login">
+        <div id="login-alerts" class="alert-stack" aria-live="polite"></div>
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="login-email">University E-mail</label>
+            <input
+              id="login-email"
+              name="email"
+              type="email"
+              class="form-control"
+              placeholder="student1@istinye.edu.tr"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              class="form-control"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button id="login-submit-btn" type="submit" class="btn btn-primary btn-block">
+            Log In
+          </button>
+        </form>
+
+        <details class="demo-box">
+          <summary>Synthetic Demo Accounts (For Live Demo &amp; QA Testing)</summary>
+          <div class="demo-account-list">
+            <div class="demo-account-row">
+              <span><strong>Student 1</strong> (Has transcript, 144 AKTS): <code>student1@istinye.edu.tr</code></span>
+              <button type="button" class="btn btn-outline btn-sm fill-demo-btn" data-email="student1@istinye.edu.tr" data-pass="DemoStudent2026!">Fill</button>
+            </div>
+            <div class="demo-account-row">
+              <span><strong>Student 2</strong> (Empty transcript): <code>student2@istinye.edu.tr</code></span>
+              <button type="button" class="btn btn-outline btn-sm fill-demo-btn" data-email="student2@istinye.edu.tr" data-pass="DemoStudent2026!">Fill</button>
+            </div>
+            <div class="demo-account-row">
+              <span><strong>Advisor</strong> (Dr. Selim Arslan): <code>selim.arslan@istinye.edu.tr</code></span>
+              <button type="button" class="btn btn-outline btn-sm fill-demo-btn" data-email="selim.arslan@istinye.edu.tr" data-pass="DemoAdvisor2026!">Fill</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Tab B: Student Self-Registration (BR-01, BR-02, NFR-05) -->
+      <div id="panel-register" class="view-panel" role="tabpanel" aria-labelledby="tab-btn-register">
+        <div id="register-alerts" class="alert-stack" aria-live="polite"></div>
+        <form id="register-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="reg-student-number">Student Number</label>
+            <input
+              id="reg-student-number"
+              name="student_number"
+              type="text"
+              class="form-control tabular"
+              placeholder="e.g., 2409011099"
+              maxlength="20"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-full-name">Full Name</label>
+            <input
+              id="reg-full-name"
+              name="full_name"
+              type="text"
+              class="form-control"
+              placeholder="e.g., Synthetic Demo Student"
+              maxlength="120"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-email">University E-mail</label>
+            <input
+              id="reg-email"
+              name="email"
+              type="email"
+              class="form-control"
+              placeholder="name@stu.istinye.edu.tr or @istinye.edu.tr"
+              maxlength="255"
+              required
+            />
+            <div class="form-hint">Rule BR-01: Must use an authorized university domain (<code>@stu.istinye.edu.tr</code> or <code>@istinye.edu.tr</code>).</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-password">Password</label>
+            <input
+              id="reg-password"
+              name="password"
+              type="password"
+              class="form-control"
+              placeholder="Minimum 8 chars, at least 1 letter &amp; 1 digit"
+              autocomplete="new-password"
+              required
+            />
+            <div class="form-hint">Rule BR-02: At least 8 characters with at least one letter and one digit.</div>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-row" for="reg-kvkk">
+              <input id="reg-kvkk" name="privacy_accepted" type="checkbox" />
+              <span>
+                I have read and accept the
+                <button id="open-kvkk-modal" type="button" class="course-link">KVKK Privacy Notice (Law No. 6698)</button>.
+              </span>
+            </label>
+          </div>
+          <button id="register-submit-btn" type="submit" class="btn btn-primary btn-block">
+            Create Student Account
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- KVKK Privacy Notice Modal (NFR-05) -->
+<div id="kvkk-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kvkk-modal-title">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="kvkk-modal-title" class="card-title">KVKK Privacy Notice (Law No. 6698)</h2>
+      <button type="button" class="btn btn-ghost-light btn-sm close-modal-btn" data-target="kvkk-modal">Close</button>
+    </div>
+    <div class="modal-body">
+      <p><strong>Data Minimization (NFR-05):</strong> Self-registration collects only four mandatory fields: Student Number, Full Name, University E-mail, and a salted password hash.</p>
+      <p><strong>Purpose of Processing:</strong> Your information is processed strictly to authenticate your role, validate course prerequisites and timetable conflicts, compute your private graduation progress, and route registration or drop requests to your assigned academic advisor.</p>
+      <p><strong>Synthetic Prototype Notice:</strong> This application is an independent academic prototype for SWE307 and operates exclusively on synthetic demonstration records.</p>
+      <p><strong>Access Control (NFR-03):</strong> Only you may view your graduation progress audit; only your assigned academic advisor may inspect your registration requests and academic transcript.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary close-modal-btn" data-target="kvkk-modal">Understood</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'frontend/js/auth.js' %}"></script>
+{% endblock %}
